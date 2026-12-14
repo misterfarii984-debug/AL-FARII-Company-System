@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL FARII | Complete VIP Company Management & Accounts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f4f7fb;color:#172033}
+:root{--nav:#101827;--nav2:#18253a;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;--line:#e5e7eb}
+header{height:72px;background:linear-gradient(135deg,#0b1220,#18345f);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:20}
+.brand{font-weight:800;font-size:20px}.brand small{display:block;font-weight:400;font-size:11px;opacity:.7;margin-top:4px}
+.header-actions{display:flex;gap:8px}.btn{border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:600}.btn.blue{background:var(--blue);color:white}.btn.green{background:#dcfce7;color:#166534}.btn.red{background:#fee2e2;color:#991b1b}.btn.gray{background:#eef2f7;color:#344054}
+.layout{display:grid;grid-template-columns:255px 1fr;min-height:calc(100vh - 72px)}
+aside{background:var(--nav);color:#dbe5f7;padding:12px;position:sticky;top:72px;height:calc(100vh - 72px);overflow:auto}
+.menu-title{font-size:10px;color:#8392ad;text-transform:uppercase;margin:15px 8px 6px}aside button{display:block;width:100%;background:transparent;color:#dbe5f7;border:0;text-align:left;padding:10px 12px;border-radius:8px;margin:2px 0;cursor:pointer}aside button:hover,aside button.active{background:var(--nav2)}
+main{padding:22px;max-width:1600px;width:100%;margin:auto}.page{display:none}.page.active{display:block}
+h1{margin:0 0 6px;font-size:26px}.sub{color:#667085;font-size:13px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 18px #1018280b}.metric{font-size:25px;font-weight:800;margin-top:7px}.label{font-size:12px;color:#667085}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.full{grid-column:1/-1}
+label{display:block;color:#667085;font-size:12px;margin-bottom:4px}input,select,textarea{width:100%;padding:9px;border:1px solid #d0d5dd;border-radius:8px;background:#fff}textarea{min-height:80px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);font-size:12px;text-align:left;white-space:nowrap}th{background:#f8fafc}
+.badge{padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.pending{background:#fff7ed;color:#9a3412}.approved{background:#dcfce7;color:#166534}.rejected{background:#fee2e2;color:#991b1b}
+.alert{padding:10px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:12px;margin-bottom:12px}.empty{padding:28px;text-align:center;color:#667085}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:relative;top:0;height:auto}.cards{grid-template-columns:repeat(2,1fr)}.form,.grid2{grid-template-columns:1fr}}
+@media(max-width:550px){.cards{grid-template-columns:1fr}main{padding:12px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">AL FARII VIP Company Management & Accounts System<small>Complete Business • Inventory • Finance • Approval Control</small></div>
+<div class="header-actions"><button class="btn gray" onclick="backup()">Backup</button><button class="btn red" onclick="resetAll()">Reset</button></div>
+</header>
+<div class="layout">
+<aside id="menu">
+<div class="menu-title">Dashboard</div><button data-p="dashboard">▣ Dashboard</button><button data-p="approvals">✓ Approval Center</button>
+<div class="menu-title">People & Parties</div><button data-p="employees">Employees</button><button data-p="salaries">Salaries</button><button data-p="customers">Customers</button><button data-p="suppliers">Suppliers</button>
+<div class="menu-title">Operations</div><button data-p="inventory">Inventory & Stock</button><button data-p="purchases">Purchases</button><button data-p="dispatch">Dispatch</button><button data-p="sales">Sales</button><button data-p="expenses">Expenses</button>
+<div class="menu-title">Accounts</div><button data-p="cashbank">Cash & Bank</button><button data-p="receivables">Receivables</button><button data-p="payables">Payables</button><button data-p="ledger">General Ledger</button><button data-p="journal">Journal Entries</button><button data-p="trial">Trial Balance</button>
+<div class="menu-title">Reports</div><button data-p="pl">Profit & Loss</button><button data-p="balance">Balance Sheet</button><button data-p="cashflow">Cash Flow</button><button data-p="reports">Management Reports</button>
+<div class="menu-title">System</div><button data-p="audit">Audit History</button>
+</aside>
+<main>
+<section class="page active" id="dashboard"><h1>Dashboard</h1><div class="sub">Company-wide overview based on approved transactions.</div><div class="cards" id="dashCards"></div><div class="grid2"><div class="card"><h3>Recent Activity</h3><div id="recent"></div></div><div class="card"><h3>Pending Approvals</h3><div id="pendingSmall"></div></div></div></section>
+
+<section class="page" id="approvals"><h1>Approval Center</h1><div class="alert">No important financial transaction becomes final until the Owner/Admin approves it.</div><div class="card" id="approvalBox"></div></section>
+
+<section class="page" id="employees"><h1>Employees</h1><div class="card"><div class="form"><div><label>Employee Name</label><input id="e_name"></div><div><label>Position</label><input id="e_role"></div><div><label>Department</label><input id="e_dept"></div><div><label>Monthly Salary</label><input id="e_salary" type="number"></div><div><label>Phone</label><input id="e_phone"></div><div><label>Status</label><select id="e_status"><option>Active</option><option>Inactive</option></select></div><div class="full"><button class="btn blue" onclick="addEmployee()">Add Employee</button></div></div></div><div class="card" style="margin-top:14px" id="employeeBox"></div></section>
+
+<section class="page" id="salaries"><h1>Salaries</h1><div class="card"><div class="form"><div><label>Employee</label><select id="s_emp"></select></div><div><label>Month</label><input id="s_month" type="month"></div><div><label>Amount</label><input id="s_amt" type="number"></div><div><label>Notes</label><input id="s_note"></div><div class="full"><button class="btn blue" onclick="addSalary()">Submit Salary</button></div></div></div><div class="card" style="margin-top:14px" id="salaryBox"></div></section>
+
+<section class="page" id="customers"><h1>Customers</h1><div class="card"><div class="form"><div><label>Name</label><input id="c_name"></div><div><label>Phone</label><input id="c_phone"></div><div><label>Opening Balance</label><input id="c_bal" type="number"></div><div><label>Address</label><input id="c_addr"></div><div class="full"><button class="btn blue" onclick="addCustomer()">Add Customer</button></div></div></div><div class="card" style="margin-top:14px" id="customerBox"></div></section>
+
+<section class="page" id="suppliers"><h1>Suppliers</h1><div class="card"><div class="form"><div><label>Name</label><input id="sp_name"></div><div><label>Phone</label><input id="sp_phone"></div><div><label>Opening Balance</label><input id="sp_bal" type="number"></div><div><label>Address</label><input id="sp_addr"></div><div class="full"><button class="btn blue" onclick="addSupplier()">Add Supplier</button></div></div></div><div class="card" style="margin-top:14px" id="supplierBox"></div></section>
+
+<section class="page" id="inventory"><h1>Inventory & Stock</h1><div class="card"><div class="form"><div><label>Item Name</label><input id="i_name"></div><div><label>SKU / Code</label><input id="i_sku"></div><div><label>Unit</label><input id="i_unit"></div><div><label>Quantity</label><input id="i_qty" type="number"></div><div><label>Unit Cost</label><input id="i_cost" type="number"></div><div><label>Reorder Level</label><input id="i_reorder" type="number"></div><div class="full"><button class="btn blue" onclick="addInventory()">Add Stock Item</button></div></div></div><div class="card" style="margin-top:14px" id="inventoryBox"></div></section>
+
+<section class="page" id="purchases"><h1>Purchases</h1><div class="card"><div class="form"><div><label>Supplier</label><select id="p_sup"></select></div><div><label>Item / Description</label><input id="p_desc"></div><div><label>Amount</label><input id="p_amt" type="number"></div><div><label>Payment Status</label><select id="p_status"><option>Credit</option><option>Paid</option></select></div><div class="full"><button class="btn blue" onclick="addPurchase()">Submit Purchase for Approval</button></div></div></div><div class="card" style="margin-top:14px" id="purchaseBox"></div></section>
+
+<section class="page" id="dispatch"><h1>Dispatch / Stock Movement</h1><div class="card"><div class="form"><div><label>Item</label><select id="d_item"></select></div><div><label>Quantity</label><input id="d_qty" type="number"></div><div><label>Destination / Customer</label><input id="d_dest"></div><div><label>Reference</label><input id="d_ref"></div><div class="full"><button class="btn blue" onclick="addDispatch()">Submit Dispatch</button></div></div></div><div class="card" style="margin-top:14px" id="dispatchBox"></div></section>
+
+<section class="page" id="sales"><h1>Sales / Revenue</h1><div class="card"><div class="form"><div><label>Customer</label><select id="sale_cus"></select></div><div><label>Invoice / Reference</label><input id="sale_ref"></div><div><label>Description</label><input id="sale_desc"></div><div><label>Amount</label><input id="sale_amt" type="number"></div><div><label>Payment Method</label><select id="sale_pay"><option>Cash</option><option>Bank</option><option>Credit</option></select></div><div class="full"><button class="btn blue" onclick="addSale()">Submit Sale for Approval</button></div></div></div><div class="card" style="margin-top:14px" id="salesBox"></div></section>
+
+<section class="page" id="expenses"><h1>Expenses</h1><div class="card"><div class="form"><div><label>Category</label><input id="x_cat" placeholder="Rent, Utilities, Transport"></div><div><label>Description</label><input id="x_desc"></div><div><label>Amount</label><input id="x_amt" type="number"></div><div><label>Payment Method</label><select id="x_pay"><option>Cash</option><option>Bank</option><option>Credit</option></select></div><div class="full"><button class="btn blue" onclick="addExpense()">Submit Expense for Approval</button></div></div></div><div class="card" style="margin-top:14px" id="expenseBox"></div></section>
+
+<section class="page" id="cashbank"><h1>Cash & Bank</h1><div class="cards" id="cashCards"></div><div class="card" style="margin-top:14px" id="cashBox"></div></section>
+<section class="page" id="receivables"><h1>Accounts Receivable</h1><div class="card" id="receivableBox"></div></section>
+<section class="page" id="payables"><h1>Accounts Payable</h1><div class="card" id="payableBox"></div></section>
+
+<section class="page" id="ledger"><h1>General Ledger</h1><div class="card" id="ledgerBox"></div></section>
+<section class="page" id="journal"><h1>Journal Entries</h1><div class="card"><div class="form"><div><label>Account</label><input id="j_acc"></div><div><label>Debit</label><input id="j_debit" type="number" value="0"></div><div><label>Credit</label><input id="j_credit" type="number" value="0"></div><div class="full"><label>Narration</label><textarea id="j_note"></textarea></div><div class="full"><button class="btn blue" onclick="addJournal()">Submit Journal for Approval</button></div></div></div><div class="card" style="margin-top:14px" id="journalBox"></div></section>
+
+<section class="page" id="trial"><h1>Trial Balance</h1><div class="card" id="trialBox"></div></section>
+<section class="page" id="pl"><h1>Profit & Loss</h1><div class="card" id="plBox"></div></section>
+<section class="page" id="balance"><h1>Balance Sheet</h1><div class="card" id="balanceBox"></div></section>
+<section class="page" id="cashflow"><h1>Cash Flow</h1><div class="card" id="cashflowBox"></div></section>
+<section class="page" id="reports"><h1>Management Reports</h1><div class="toolbar"><button class="btn gray" onclick="window.print()">Print</button><button class="btn blue" onclick="backup()">Export Backup</button></div><div class="card" id="reportBox"></div></section>
+<section class="page" id="audit"><h1>Audit History</h1><div class="card" id="auditBox"></div></section>
+</main></div>
+
+<script>
+const KEY="AL_FARII_COMPLETE_VIP_V2";
+let db=JSON.parse(localStorage.getItem(KEY)||"null")||{
+employees:[],salaries:[],customers:[],suppliers:[],inventory:[],purchases:[],dispatch:[],sales:[],expenses:[],journal:[],approvals:[],audit:[],cash:0,bank:0
+};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const id=()=>Date.now()+Math.floor(Math.random()*10000);
+const money=n=>"Rs. "+Number(n||0).toLocaleString("en-PK");
+function log(action,detail){db.audit.unshift({id:id(),time:new Date().toLocaleString(),action,detail});}
+function approval(type,ref,amount,desc){db.approvals.unshift({id:id(),type,ref,amount:Number(amount||0),desc,status:"pending",time:new Date().toLocaleString()});log("Submitted for Approval",type+" — "+desc);}
+function opts(arr,empty){return '<option value="">'+empty+'</option>'+arr.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function addEmployee(){if(!e_name.value.trim())return alert("Enter employee name.");let x={id:id(),name:e_name.value,role:e_role.value,dept:e_dept.value,salary:+e_salary.value||0,phone:e_phone.value,status:e_status.value};db.employees.push(x);log("Employee Added",x.name);save();render();}
+function addSalary(){if(!s_emp.value)return alert("Select employee.");let x={id:id(),emp:s_emp.value,month:s_month.value,amount:+s_amt.value||0,note:s_note.value};db.salaries.push(x);approval("Salary",x.id,x.amount,"Salary for "+(db.employees.find(e=>e.id==x.emp)?.name||"Employee"));save();render();}
+function addCustomer(){if(!c_name.value.trim())return;let x={id:id(),name:c_name.value,phone:c_phone.value,balance:+c_bal.value||0,address:c_addr.value};db.customers.push(x);log("Customer Added",x.name);save();render();}
+function addSupplier(){if(!sp_name.value.trim())return;let x={id:id(),name:sp_name.value,phone:sp_phone.value,balance:+sp_bal.value||0,address:sp_addr.value};db.suppliers.push(x);log("Supplier Added",x.name);save();render();}
+function addInventory(){if(!i_name.value.trim())return;let x={id:id(),name:i_name.value,sku:i_sku.value,unit:i_unit.value,qty:+i_qty.value||0,cost:+i_cost.value||0,reorder:+i_reorder.value||0};db.inventory.push(x);log("Inventory Item Added",x.name);save();render();}
+function addPurchase(){let x={id:id(),sup:p_sup.value,desc:p_desc.value,amount:+p_amt.value||0,status:p_status.value,date:new Date().toLocaleDateString()};db.purchases.push(x);approval("Purchase",x.id,x.amount,x.desc);save();render();}
+function addDispatch(){if(!d_item.value)return alert("Select item.");let x={id:id(),item:d_item.value,qty:+d_qty.value||0,dest:d_dest.value,ref:d_ref.value,date:new Date().toLocaleDateString()};db.dispatch.push(x);approval("Dispatch",x.id,0,"Dispatch "+(db.inventory.find(i=>i.id==x.item)?.name||"item"));save();render();}
+function addSale(){let x={id:id(),cus:sale_cus.value,ref:sale_ref.value,desc:sale_desc.value,amount:+sale_amt.value||0,pay:sale_pay.value,date:new Date().toLocaleDateString()};db.sales.push(x);approval("Sale",x.id,x.amount,x.desc||x.ref);save();render();}
+function addExpense(){let x={id:id(),cat:x_cat.value,desc:x_desc.value,amount:+x_amt.value||0,pay:x_pay.value,date:new Date().toLocaleDateString()};db.expenses.push(x);approval("Expense",x.id,x.amount,x.cat+" — "+x.desc);save();render();}
+function addJournal(){let x={id:id(),acc:j_acc.value,debit:+j_debit.value||0,credit:+j_credit.value||0,note:j_note.value,date:new Date().toLocaleDateString()};db.journal.push(x);approval("Journal",x.id,x.debit+x.credit,x.acc+" — "+x.note);save();render();}
+function approve(a,yes){a.status=yes?"approved":"rejected";log(yes?"Approved":"Rejected",a.type+" — "+a.desc);if(yes)applyApproved(a);save();render();}
+function applyApproved(a){let ref=a.ref;if(a.type==="Sale"){let x=db.sales.find(v=>v.id==ref);if(x){if(x.pay==="Cash")db.cash+=x.amount;else if(x.pay==="Bank")db.bank+=x.amount;}}if(a.type==="Purchase"){let x=db.purchases.find(v=>v.id==ref);if(x){if(x.status==="Paid")db.cash-=x.amount;}}if(a.type==="Expense"){let x=db.expenses.find(v=>v.id==ref);if(x){if(x.pay==="Cash")db.cash-=x.amount;else if(x.pay==="Bank")db.bank-=x.amount;}}if(a.type==="Salary"){db.cash-=a.amount}}
+function approved(type){return db.approvals.filter(a=>a.type===type&&a.status==="approved").reduce((s,a)=>s+a.amount,0)}
+function rows(headers,data){if(!data.length)return '<div class="empty">No records available.</div>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+data.join("")+"</tbody></table></div>"}
+function render(){
+s_emp.innerHTML=opts(db.employees,"Select Employee");p_sup.innerHTML=opts(db.suppliers,"Select Supplier");sale_cus.innerHTML=opts(db.customers,"Select Customer");d_item.innerHTML=opts(db.inventory,"Select Item");
+let sales=approved("Sale"),purchases=approved("Purchase"),expenses=approved("Expense")+approved("Salary"),profit=sales-purchases-expenses;
+dashCards.innerHTML=[["Approved Sales",sales],["Approved Purchases",purchases],["Approved Expenses",expenses],["Net Result",profit]].map(x=>'<div class="card"><div class="label">'+x[0]+'</div><div class="metric">'+money(x[1])+'</div></div>').join("");
+recent.innerHTML=db.audit.slice(0,8).map(x=>'<div style="padding:8px 0;border-bottom:1px solid #eee"><b>'+esc(x.action)+'</b><br><span class="label">'+esc(x.detail)+' • '+x.time+'</span></div>').join("")||'<div class="empty">No activity yet.</div>';
+let pend=db.approvals.filter(a=>a.status==="pending");pendingSmall.innerHTML=pend.slice(0,8).map(a=>'<div style="padding:8px 0;border-bottom:1px solid #eee">'+esc(a.type)+' — '+money(a.amount)+'</div>').join("")||'<div class="empty">No pending approvals.</div>';
+approvalBox.innerHTML=rows(["Type","Description","Amount","Status","Date","Action"],db.approvals.map(a=>'<tr><td>'+esc(a.type)+'</td><td>'+esc(a.desc)+'</td><td>'+money(a.amount)+'</td><td><span class="badge '+a.status+'">'+a.status.toUpperCase()+'</span></td><td>'+a.time+'</td><td>'+(a.status==="pending"?'<button class="btn green" onclick="approve(db.approvals.find(x=>x.id=='+a.id+'),true)">Approve</button> <button class="btn red" onclick="approve(db.approvals.find(x=>x.id=='+a.id+'),false)">Reject</button>':"—")+'</td></tr>'));
+employeeBox.innerHTML=rows(["Name","Position","Department","Salary","Phone","Status"],db.employees.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.role)+'</td><td>'+esc(x.dept)+'</td><td>'+money(x.salary)+'</td><td>'+esc(x.phone)+'</td><td>'+esc(x.status)+'</td></tr>'));
+salaryBox.innerHTML=rows(["Employee","Month","Amount","Notes"],db.salaries.map(x=>'<tr><td>'+esc(db.employees.find(e=>e.id==x.emp)?.name||"")+'</td><td>'+x.month+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.note)+'</td></tr>'));
+customerBox.innerHTML=rows(["Name","Phone","Opening Balance","Address"],db.customers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.phone)+'</td><td>'+money(x.balance)+'</td><td>'+esc(x.address)+'</td></tr>'));
+supplierBox.innerHTML=rows(["Name","Phone","Opening Balance","Address"],db.suppliers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.phone)+'</td><td>'+money(x.balance)+'</td><td>'+esc(x.address)+'</td></tr>'));
+inventoryBox.innerHTML=rows(["Item","SKU","Unit","Qty","Unit Cost","Stock Value","Reorder"],db.inventory.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.sku)+'</td><td>'+esc(x.unit)+'</td><td>'+x.qty+'</td><td>'+money(x.cost)+'</td><td>'+money(x.qty*x.cost)+'</td><td>'+x.reorder+'</td></tr>'));
+purchaseBox.innerHTML=rows(["Supplier","Description","Amount","Payment","Date"],db.purchases.map(x=>'<tr><td>'+esc(db.suppliers.find(s=>s.id==x.sup)?.name||"")+'</td><td>'+esc(x.desc)+'</td><td>'+money(x.amount)+'</td><td>'+x.status+'</td><td>'+x.date+'</td></tr>'));
+dispatchBox.innerHTML=rows(["Item","Qty","Destination","Reference","Date"],db.dispatch.map(x=>'<tr><td>'+esc(db.inventory.find(i=>i.id==x.item)?.name||"")+'</td><td>'+x.qty+'</td><td>'+esc(x.dest)+'</td><td>'+esc(x.ref)+'</td><td>'+x.date+'</td></tr>'));
+salesBox.innerHTML=rows(["Customer","Reference","Description","Amount","Payment","Date"],db.sales.map(x=>'<tr><td>'+esc(db.customers.find(c=>c.id==x.cus)?.name||"")+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.desc)+'</td><td>'+money(x.amount)+'</td><td>'+x.pay+'</td><td>'+x.date+'</td></tr>'));
+expenseBox.innerHTML=rows(["Category","Description","Amount","Payment","Date"],db.expenses.map(x=>'<tr><td>'+esc(x.cat)+'</td><td>'+esc(x.desc)+'</td><td>'+money(x.amount)+'</td><td>'+x.pay+'</td><td>'+x.date+'</td></tr>'));
+cashCards.innerHTML=[["Cash Balance",db.cash],["Bank Balance",db.bank],["Receivables",receivablesTotal()],["Payables",payablesTotal()]].map(x=>'<div class="card"><div class="label">'+x[0]+'</div><div class="metric">'+money(x[1])+'</div></div>').join("");
+cashBox.innerHTML=rows(["Account","Balance"],[['<tr><td>Cash</td><td>'+money(db.cash)+'</td></tr>','<tr><td>Bank</td><td>'+money(db.bank)+'</td></tr>']]);
+receivableBox.innerHTML=rows(["Customer","Opening Balance"],db.customers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+money(x.balance)+'</td></tr>'));
+payableBox.innerHTML=rows(["Supplier","Opening Balance"],db.suppliers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+money(x.balance)+'</td></tr>'));
+journalBox.innerHTML=rows(["Account","Debit","Credit","Narration","Date"],db.journal.map(x=>'<tr><td>'+esc(x.acc)+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td><td>'+esc(x.note)+'</td><td>'+x.date+'</td></tr>'));
+let gl=[["Sales",sales,0],["Purchases",0,purchases],["Expenses",0,expenses],["Cash",db.cash,0],["Bank",db.bank,0]];ledgerBox.innerHTML=rows(["Account","Debit","Credit"],gl.map(x=>'<tr><td>'+x[0]+'</td><td>'+money(x[1])+'</td><td>'+money(x[2])+'</td></tr>'));
+trialBox.innerHTML=rows(["Account","Debit","Credit"],gl.map(x=>'<tr><td>'+x[0]+'</td><td>'+money(x[1])+'</td><td>'+money(x[2])+'</td></tr>'));
+plBox.innerHTML='<h3>Profit & Loss</h3>'+rows(["Item","Amount"],[['<tr><td>Revenue</td><td>'+money(sales)+'</td></tr>','<tr><td>Cost / Purchases</td><td>'+money(purchases)+'</td></tr>','<tr><td>Operating Expenses & Salaries</td><td>'+money(expenses)+'</td></tr>','<tr><td><b>Net Profit / (Loss)</b></td><td><b>'+money(profit)+'</b></td></tr>']]);
+balanceBox.innerHTML=rows(["Balance Sheet Item","Amount"],[['<tr><td>Cash</td><td>'+money(db.cash)+'</td></tr>','<tr><td>Bank</td><td>'+money(db.bank)+'</td></tr>','<tr><td>Inventory</td><td>'+money(db.inventory.reduce((s,x)=>s+x.qty*x.cost,0))+'</td></tr>','<tr><td>Receivables</td><td>'+money(receivablesTotal())+'</td></tr>','<tr><td>Payables</td><td>'+money(payablesTotal())+'</td></tr>']]);
+cashflowBox.innerHTML=rows(["Cash Flow","Amount"],[['<tr><td>Cash Inflows from Sales</td><td>'+money(db.approvals.filter(a=>a.type==="Sale"&&a.status==="approved"&&db.sales.find(x=>x.id==a.ref)?.pay==="Cash").reduce((s,a)=>s+a.amount,0))+'</td></tr>','<tr><td>Cash Outflows</td><td>'+money(expenses)+'</td></tr>','<tr><td>Closing Cash</td><td>'+money(db.cash)+'</td></tr>']]);
+reportBox.innerHTML=rows(["Management KPI","Value"],[['<tr><td>Employees</td><td>'+db.employees.length+'</td></tr>','<tr><td>Inventory Items</td><td>'+db.inventory.length+'</td></tr>','<tr><td>Customers</td><td>'+db.customers.length+'</td></tr>','<tr><td>Suppliers</td><td>'+db.suppliers.length+'</td></tr>','<tr><td>Pending Approvals</td><td>'+pend.length+'</td></tr>','<tr><td>Approved Sales</td><td>'+money(sales)+'</td></tr>','<tr><td>Net Result</td><td>'+money(profit)+'</td></tr>']]);
+auditBox.innerHTML=rows(["Time","Action","Details"],db.audit.map(x=>'<tr><td>'+x.time+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.detail)+'</td></tr>'));
+}
+function receivablesTotal(){return db.customers.reduce((s,x)=>s+(+x.balance||0),0)}
+function payablesTotal(){return db.suppliers.reduce((s,x)=>s+(+x.balance||0),0)}
+function backup(){let a=document.createElement("a"),b=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});a.href=URL.createObjectURL(b);a.download="AL_FARII_Backup_"+new Date().toISOString().slice(0,10)+".json";a.click()}
+function resetAll(){if(confirm("Delete all browser data? This cannot be undone.")){localStorage.removeItem(KEY);location.reload()}}
+document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(b.dataset.p).classList.add("active");document.querySelectorAll("#menu button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()});
+document.querySelector("#menu button").classList.add("active");render();
+</script>
+</body>
+</html>
